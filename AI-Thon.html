@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 p-4 min-h-screen flex flex-col items-center">
+
+    <main class="w-full max-w-7xl flex flex-col md:flex-row gap-6 p-6 bg-gray-800 rounded-2xl shadow-lg">
+
+        <!-- Left Navigation Panel -->
+         <aside class="w-full md:w-1/4 p-4 bg-gray-900 rounded-xl shadow-inner flex flex-col space-y-4">
+            <h2 class="text-2xl font-bold text-center text-teal-400 mb-4">AI Tutor</h2>
+
+            <button id="exercises-tab" class="w-full py-3 px-6 text-lg font-medium rounded-xl transition-all duration-300 bg-gray-700 hover:bg-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/50">
+                Programming Exercises
+            </button>
+            <button id="tutorials-tab" class="w-full py-3 px-6 text-lg font-medium rounded-xl transition-all duration-300 bg-gray-700 hover:bg-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/50">
+                Interactive Tutorials
+            </button>
+            <button id="settings-tab" class="w-full py-3 px-6 text-lg font-medium rounded-xl transition-all duration-300 bg-gray-700 hover:bg-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/50">
+                Settings
+            </button>
+            <!-- Dynamic Content Area -->
+            <div id="dynamic-content" class="mt-6 flex-1 overflow-y-auto">
+                <div id="exercises-content" class="p-4 bg-gray-800 rounded-lg text-sm text-gray-300">
+                    <p class="mb-2">Click "Generate Exercise" to get a new challenge. The difficulty is based on the selected level.</p>
+                </div>
+                <div id="tutorials-content" class="p-4 bg-gray-800 rounded-lg text-sm text-gray-300 hidden">
+                    <p class="mb-2">Tutorials provide step-by-step guidance. The AI will guide you through the code.</p>
+                    <p>
+                        <!-- Interactive step-by-step tutorial placeholder -->
+                        1. Start by declaring a variable.
+                        <br>2. Write a function to perform an operation.
+                        <br>3. Call the function with sample data.
+                    </p>
+                </div>
+                <div id="settings-content" class="p-4 bg-gray-800 rounded-lg text-sm text-gray-300 hidden">
+                    <label for="difficulty" class="block mb-2">Difficulty Level:</label>
+                    <select id="difficulty" class="w-full p-2 rounded-lg bg-gray-700 text-gray-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Panel -->
+        <section class="w-full md:w-3/4 flex flex-col space-y-6">
+            <h1 class="text-3xl font-bold text-center text-teal-400">AI-Powered Code Assistant</h1>
+            
+            <!-- Code Editor -->
+            <div class="flex-1">
+                <textarea id="code-editor" class="w-full h-80 p-4 rounded-xl bg-gray-900 text-gray-200 font-mono text-base resize-none focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type or paste your code here..."></textarea>
+            </div>
+            
+            <!-- Control Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button id="analyze-button" class="flex-1 py-3 px-6 font-semibold rounded-xl transition-all duration-300 bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-500/50">
+                    Analyze Code
+                </button>
+                <button id="debug-button" class="flex-1 py-3 px-6 font-semibold rounded-xl transition-all duration-300 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/50">
+                    Debug Suggestions
+                </button>
+                <button id="generate-button" class="flex-1 py-3 px-6 font-semibold rounded-xl transition-all duration-300 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50">
+                    Generate Exercise
+                </button>
+            </div>
+
+            <!-- AI Output Console -->
+            <div class="p-6 bg-gray-900 rounded-xl shadow-inner overflow-y-auto">
+                <h3 class="text-xl font-semibold mb-2 text-teal-400">AI Assistant Console</h3>
+                <div id="output-console" class="text-gray-300 whitespace-pre-wrap">
+                    <p>Welcome! Type some code and let's get started.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const codeEditor = document.getElementById('code-editor');
+            const outputConsole = document.getElementById('output-console');
+            const analyzeButton = document.getElementById('analyze-button');
+            const debugButton = document.getElementById('debug-button');
+            const generateButton = document.getElementById('generate-button');
+            const difficultySelect = document.getElementById('difficulty');
+            
+            const exercisesTab = document.getElementById('exercises-tab');
+            const tutorialsTab = document.getElementById('tutorials-tab');
+            const settingsTab = document.getElementById('settings-tab');
+            const exercisesContent = document.getElementById('exercises-content');
+            const tutorialsContent = document.getElementById('tutorials-content');
+            const settingsContent = document.getElementById('settings-content');
+
+            // Simulate AI functionality with a delay to feel more realistic
+            const simulateAIResponse = (command, code) => {
+                outputConsole.innerHTML = <p class="text-yellow-400">Thinking...</p>;
+                setTimeout(() => {
+                    let response = '';
+                    switch (command) {
+                        case 'analyze':
+                            if (code.trim() === '') {
+                                response = 'Please enter some code to analyze.';
+                            } else if (code.includes('function') || code.includes('def')) {
+                                response = 'This code appears to define a function or method. Functions are reusable blocks of code that perform a specific task.';
+                            } else if (code.includes('for') || code.includes('while')) {
+                                response = 'This code uses a loop. Loops are used to repeat a block of code until a certain condition is met.';
+                            } else if (code.includes('class')) {
+                                response = 'This code defines a class. Classes are blueprints for creating objects and structuring your program.';
+                            } else {
+                                response = 'The provided code seems to be a simple script. It likely executes sequentially from top to bottom.';
+                            }
+                            break;
+                        case 'debug':
+                            if (code.trim() === '') {
+                                response = 'Please enter some code to debug.';
+                            } else if (code.includes('(') && !code.includes(')')) {
+                                response = 'It looks like you might have an unbalanced parenthesis. Check your code for a missing ) character.';
+                            } else if (code.includes('{') && !code.includes('}')) {
+                                response = 'Possible error: Missing closing brace }. Make sure all your blocks are correctly closed.';
+                            } else if (code.includes(';') && code.lastIndexOf(';') !== code.length - 1) {
+                                response = 'Remember that in languages like JavaScript, statements often end with a semicolon ;.';
+                            } else {
+                                response = 'No obvious syntax errors detected. The issue might be a logical error. Try using print statements to trace your variables.';
+                            }
+                            break;
+                        case 'generate':
+                            const difficulty = difficultySelect.value;
+                            const exercises = {
+                                easy: [
+                                    "Write a function that takes two numbers and returns their sum.",
+                                    "Create a variable called 'name' and assign your name to it.",
+                                    "Write a program that prints 'Hello, World!' to the console."
+                                ],
+                                medium: [
+                                    "Write a function that takes an array of numbers and returns the largest number.",
+                                    "Create a loop that prints all even numbers from 1 to 20.",
+                                    "Write a function that checks if a string is a palindrome."
+                                ],
+                                hard: [
+                                    "Implement a simple recursive function to calculate the Nth Fibonacci number.",
+                                    "Write a program that simulates a simple rock-paper-scissors game against the computer.",
+                                    "Create a function that sorts an array of objects by a given property."
+                                ]
+                            };
+                            const selectedExercise = exercises[difficulty][Math.floor(Math.random() * exercises[difficulty].length)];
+                            response = Here is a new ${difficulty}-level exercise for you:\n\n${selectedExercise};
+                            break;
+                        default:
+                            response = 'Command not recognized.';
+                    }
+                    outputConsole.innerHTML = <p>${response}</p>;
+                }, 1500); // 1.5 second delay
+            };
+
+            // Event Listeners for Buttons
+            analyzeButton.addEventListener('click', () => {
+                simulateAIResponse('analyze', codeEditor.value);
+            });
+
+            debugButton.addEventListener('click', () => {
+                simulateAIResponse('debug', codeEditor.value);
+            });
+
+            generateButton.addEventListener('click', () => {
+                simulateAIResponse('generate', codeEditor.value);
+            });
+
+            // Event Listeners for Tabs
+            const switchTab = (activeContent) => {
+                const allContents = [exercisesContent, tutorialsContent, settingsContent];
+                allContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                activeContent.classList.remove('hidden');
+            };
+
+            exercisesTab.addEventListener('click', () => switchTab(exercisesContent));
+            tutorialsTab.addEventListener('click', () => switchTab(tutorialsContent));
+            settingsTab.addEventListener('click', () => switchTab(settingsContent));
+        });
+    </script>
+
+</body>
+</html>
+
+    
+</body>
+</html>
